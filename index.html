@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamentos de Calidad de Software - UMG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #8b5cf6;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --dark-light: #334155;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #94a3b8;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: rise 20s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% {
+                bottom: -100px;
+                transform: translateX(0);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateX(80px);
+                opacity: 0.8;
+            }
+            100% {
+                bottom: 110vh;
+                transform: translateX(-80px);
+                opacity: 0;
+            }
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-box {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 150px;
+            min-height: 100px;
+            border: 2px solid var(--primary-light);
+        }
+
+        .logo-box img {
+            max-width: 100%;
+            max-height: 100px;
+            object-fit: contain;
+        }
+
+        header h1 {
+            font-size: clamp(1.8em, 5vw, 3em);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: clamp(1em, 2vw, 1.2em);
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        nav {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-btn {
+            background: var(--light);
+            border: 2px solid transparent;
+            color: var(--dark);
+            padding: 14px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+            border-color: var(--primary-light);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .content {
+            animation: fadeIn 0.6s ease-out 0.4s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: sectionFade 0.5s ease-out;
+        }
+
+        @keyframes sectionFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            font-size: clamp(1.5em, 4vw, 2.2em);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 700;
+        }
+
+        .card h3 {
+            color: var(--primary-dark);
+            font-size: clamp(1.2em, 3vw, 1.6em);
+            margin: 30px 0 15px;
+            font-weight: 600;
+        }
+
+        .card p {
+            line-height: 1.8;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .card ul {
+            margin: 15px 0 15px 20px;
+            line-height: 2;
+        }
+
+        .card li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 10px;
+        }
+
+        .card li::before {
+            content: '→';
+            position: absolute;
+            left: -15px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 3px solid var(--primary);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(1em, 2.5vw, 1.5em);
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-dark);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .formula-box:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.25);
+        }
+
+        .requirement-box, .defect-box, .conformity-box {
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 6px solid;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .requirement-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(59, 130, 246, 0.08));
+            border-color: var(--primary);
+        }
+
+        .defect-box {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(245, 158, 11, 0.08));
+            border-color: var(--danger);
+        }
+
+        .conformity-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(59, 130, 246, 0.08));
+            border-color: var(--success);
+        }
+
+        .requirement-box:hover, .defect-box:hover, .conformity-box:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .requirement-box h3, .defect-box h3, .conformity-box h3 {
+            margin-top: 0;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .component-card {
+            background: var(--light);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s ease;
+            border-top: 4px solid var(--primary);
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .component-card h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .component-card ul {
+            margin-left: 0;
+            list-style: none;
+        }
+
+        .component-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .component-card li:last-child {
+            border-bottom: none;
+        }
+
+        .tree-container {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            overflow-x: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .tree-node {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 18px 28px;
+            border-radius: 12px;
+            margin: 15px;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.25);
+            min-width: 200px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tree-node:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 12px 35px rgba(99, 102, 241, 0.35);
+        }
+
+        .tree-node::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 15px;
+            background: var(--primary);
+        }
+
+        .tree-node:last-child::after {
+            display: none;
+        }
+
+        .tree-node.conformidad {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .tree-node.no-conformidad {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+        }
+
+        .tree-node.requisito {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+        }
+
+        .tree-node.defecto {
+            background: linear-gradient(135deg, #f59e0b, #fb923c);
+        }
+
+        .tree-node.componente {
+            background: linear-gradient(135deg, var(--light), #e0e7ff);
+            color: var(--dark);
+            font-size: 0.9em;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend {
+            background: var(--light);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+
+        .legend h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: var(--white);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .legend-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .legend-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: var(--light);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .stat-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.3));
+            color: #065f46;
+            border: 1px solid var(--success);
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.3));
+            color: #78350f;
+            border: 1px solid var(--warning);
+        }
+
+        .badge-danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.3));
+            color: #7f1d1d;
+            border: 1px solid var(--danger);
+        }
+
+        .author-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 2px solid var(--primary-light);
+        }
+
+        .author-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .author-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.25);
+        }
+
+        .author-info {
+            flex: 1;
+        }
+
+        .author-info h3 {
+            font-size: 2em;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .author-info p {
+            font-size: 1.1em;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .author-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .detail-icon {
+            font-size: 2em;
+            color: var(--primary);
+        }
+
+        .detail-content strong {
+            display: block;
+            color: var(--gray);
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-content span {
+            color: var(--dark);
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .mapa-mental-container {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .mapa-mental-container h3 {
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+
+        .mapa-mental-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .mapa-mental-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 50px rgba(99, 102, 241, 0.3);
+        }
+
+        .info-box {
+            background: var(--light);
+            padding: 30px;
+            border-radius: 16px;
+            margin-top: 30px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-box h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 25px;
+            }
+
+            .logo-container {
+                flex-direction: column;
+            }
+
+            nav {
+                padding: 10px;
+            }
+
+            .nav-btn {
+                padding: 12px 18px;
+                font-size: 0.85em;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .tree-level {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .author-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .author-info {
+                text-align: center;
+            }
+        }
+
+        #scrollTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        #scrollTop:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        #scrollTop.show {
+            display: flex;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            z-index: 9998;
+            transition: width 0.1s;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loader"></div>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="animated-bg" id="animatedBg"></div>
+    <button id="scrollTop"><i class="fas fa-arrow-up"></i></button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo-box">
+                    <!-- Coloca aquí el logo de la UMG -->
+                    <img src="umg.png" alt="Logo UMG">
+                </div>
+            </div>
+            <h1>🎯 Fundamentos de Calidad de Software</h1>
+            <p>Árbol de Términos Relacionados - Metodología de Aseguramiento de Calidad</p>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" onclick="showSection('autor')" data-section="autor">
+                <i class="fas fa-user-circle"></i> Autor
+            </button>
+            <button class="nav-btn" onclick="showSection('funcion-objetivo')" data-section="funcion-objetivo">
+                <i class="fas fa-bullseye"></i> Función Objetivo
+            </button>
+            <button class="nav-btn" onclick="showSection('req-software')" data-section="req-software">
+                <i class="fas fa-code"></i> Requisito Software
+            </button>
+            <button class="nav-btn" onclick="showSection('req-complementario')" data-section="req-complementario">
+                <i class="fas fa-book"></i> Requisito Complementario
+            </button>
+            <button class="nav-btn" onclick="showSection('arbol-completo')" data-section="arbol-completo">
+                <i class="fas fa-sitemap"></i> Árbol Completo
+            </button>
+            <button class="nav-btn" onclick="showSection('mapa-conceptual')" data-section="mapa-conceptual">
+                <i class="fas fa-project-diagram"></i> Mapa Conceptual
+            </button>
+        </nav>
+
+        <div class="content">
+            <!-- Sección: Autor -->
+            <div id="autor" class="section active">
+                <div class="author-card">
+                    <div class="author-header">
+                        <div class="author-avatar">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="author-info">
+                            <h3>Información del Autor</h3>
+                            <p>Proyecto de Fundamentos de Calidad de Software</p>
+                            <p style="color: var(--gray); font-size: 0.9em; margin-top: 10px;">
+                                <i class="fas fa-calendar-alt"></i> Octubre 2025
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="author-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="detail-content">
+                                <strong>Nombre del Estudiante</strong>
+                                <span>Santos Benitez Santiago Simón Hernández</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            <div class="detail-content">
+                                <strong>Carné</strong>
+                                <span>2290 21 9304</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="detail-content">
+                                <strong>Carrera</strong>
+                                <span>Ingeniería en Sistemas</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="detail-content">
+                                <strong>Curso</strong>
+                                <span>ASEGURAMIENTO DE LA CALIDAD DE SOFTWARE</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="detail-content">
+                                <strong>Catedrático</strong>
+                                <span>ELADIO ANTONIO GIRON HERNANDEZ</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="detail-content">
+                                <strong>Universidad</strong>
+                                <span>Universidad Mariano Gálvez</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>
+                            <i class="fas fa-info-circle"></i> Descripción del Proyecto
+                        </h3>
+                        <p style="line-height: 1.8; color: var(--dark);">
+                            Este proyecto presenta una implementación completa de la metodología del Árbol de Términos Relacionados aplicada al aseguramiento de calidad de software. Se desarrolla una función objetivo cuantificable f(O), se analizan requisitos funcionales y complementarios, y se identifican sectores de conformidad y no-conformidad en componentes específicos del sistema, siguiendo los estándares establecidos en el curso de Fundamentos de Calidad de Software.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Función Objetivo -->
+            <div id="funcion-objetivo" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-chart-line"></i> Función Objetivo f(O)</h2>
+                    <p>La función objetivo representa el nivel de aseguramiento de calidad en proyectos de software, maximizando la conformidad y minimizando defectos.</p>
+                    
+                    <div class="formula-box">
+                        f(O) = α·(CR/TR) + β·(1 - DF/TC) + γ·(TP/TT)
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-value">50%</div>
+                            <div class="stat-label">Peso Conformidad (α)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-bug"></i></div>
+                            <div class="stat-value">30%</div>
+                            <div class="stat-label">Peso Defectos (β)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="stat-value">20%</div>
+                            <div class="stat-label">Peso Rendimiento (γ)</div>
+                        </div>
+                    </div>
+
+                    <h3>📊 Variables del Sistema</h3>
+                    <ul>
+                        <li><strong>CR:</strong> Componentes en Conformidad</li>
+                        <li><strong>TR:</strong> Total de Requisitos</li>
+                        <li><strong>DF:</strong> Defectos Encontrados</li>
+                        <li><strong>TC:</strong> Total de Casos de Prueba</li>
+                        <li><strong>TP:</strong> Tiempo Promedio</li>
+                        <li><strong>TT:</strong> Tiempo Objetivo</li>
+                    </ul>
+
+                    <h3>🎯 Interpretación</h3>
+                    <div style="margin-top: 20px;">
+                        <span class="badge badge-success">f(O) ≥ 0.9 - Excelente</span>
+                        <span class="badge badge-warning">0.7-0.9 - Aceptable</span>
+                        <span class="badge badge-danger">< 0.7 - Requiere Mejoras</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Requisito de Software -->
+            <div id="req-software" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-shield-alt"></i> REQ-SW-001: Autenticación MFA</h2>
+                    
+                    <div class="requirement-box">
+                        <h3>📋 Requisito</h3>
+                        <p>Sistema de autenticación multifactor con dos factores: contraseña + OTP/token móvil. Proceso <30s, sesiones JWT 24h.</p>
+                    </div>
+
+                    <div class="defect-box">
+                        <h3>🐛 DEF-SW-001</h3>
+                        <p>Vulnerabilidad: validación incorrecta de OTP en primeros 5 segundos. Logs sin dispositivo ni geolocalización.</p>
+                    </div>
+
+                    <h3 style="color: #ef4444;"><i class="fas fa-times-circle"></i> No-Conformidad</h3>
+                    <div class="component-grid">
+                        <div class="component-card">
+                            <h4>🔒 NC-SW-001-C1: Validación OTP</h4>
+                            <ul>
+                                <li>❌ Sin sincronización NTP</li>
+                                <li>❌ Permite timestamps anteriores</li>
+                                <li>❌ Sin rate limiting</li>
+                            </ul>
+                            <p><strong>Impacto:</strong> <span class="badge badge-danger">CRÍTICO</span></p>
+                        </div>
+                        <div class="component-card">
+                            <h4>📊 NC-SW-001-C2: Logs</h4>
+                            <ul>
+                                <li>❌ Sin IP/geolocalización</li>
+                                <li>❌ Sin tipo de auth</li>
+                                <li>❌ Sin firma digital</li>
+                            </ul>
+                            <p><strong>Impacto:</strong> <span class="badge badge-warning">ALTO</span></p>
+                        </div>
+                    </div>
+
+                    <h3 style="color: #10b981;"><i class="fas fa-check-circle"></i> Conformidad</h3>
+                    <div class="conformity-box">
+                        <h4>🎯 CF-SW-001-C3: JWT</h4>
+                        <ul>
+                            <li>✅ HS256 + rotación 90 días</li>
+                            <li>✅ Claims estándar</li>
+                            <li>✅ Validación criptográfica</li>
+                            <li>✅ RFC 7519 compliant</li>
+                        </ul>
+                        <p><strong>Cumplimiento:</strong> <span class="badge badge-success">100%</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Requisito Complementario -->
+            <div id="req-complementario" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-book"></i> REQ-COMP-001: Documentación</h2>
+                    
+                    <div class="requirement-box">
+                        <h3>📋 Requisito</h3>
+                        <p>Documentación completa: arquitectura, API, manuales con capturas, videos ≤5min, FAQ, control de versiones.</p>
+                    </div>
+
+                    <div class="defect-box">
+                        <h3>🐛 DEF-COMP-001</h3>
+                        <p>Manual v2.1 (actual: v3.0), sin videos, sin diagramas UML, FAQ 5/20 preguntas.</p>
+                    </div>
+
+                    <h3 style="color: #ef4444;"><i class="fas fa-times-circle"></i> No-Conformidad</h3>
+                    <div class="component-grid">
+                        <div class="component-card">
+                            <h4>📚 NC-COMP-001-C1: Manual</h4>
+                            <ul>
+                                <li>❌ 40% capturas obsoletas</li>
+                                <li>❌ Secciones faltantes</li>
+                                <li>❌ Sin casos de uso</li>
+                            </ul>
+                            <p><strong>Impacto:</strong> <span class="badge badge-warning">ALTO</span></p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🎥 NC-COMP-001-C2: Videos</h4>
+                            <ul>
+                                <li>❌ 0 videos (requiere 10)</li>
+                                <li>❌ Sin plataforma</li>
+                                <li>❌ Sin storyboards</li>
+                            </ul>
+                            <p><strong>Impacto:</strong> <span class="badge badge-danger">CRÍTICO</span></p>
+                        </div>
+                    </div>
+
+                    <h3 style="color: #10b981;"><i class="fas fa-check-circle"></i> Conformidad</h3>
+                    <div class="conformity-box">
+                        <h4>📖 CF-COMP-001-C3: API Docs</h4>
+                        <ul>
+                            <li>✅ OpenAPI 3.0 auto</li>
+                            <li>✅ Ejemplos 100%</li>
+                            <li>✅ Multi-lenguaje</li>
+                            <li>✅ Sandbox disponible</li>
+                        </ul>
+                        <p><strong>Cumplimiento:</strong> <span class="badge badge-success">100%</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Árbol Completo -->
+            <div id="arbol-completo" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-sitemap"></i> Árbol Completo</h2>
+                    
+                    <div class="legend">
+                        <h3>🎨 Leyenda</h3>
+                        <div class="legend-grid">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"></div>
+                                <span>Función Objetivo</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #0284c7, #0ea5e9);"></div>
+                                <span>Requisitos</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #f59e0b, #fb923c);"></div>
+                                <span>Defectos</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #dc2626, #ef4444);"></div>
+                                <span>No-Conformidad</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #059669, #10b981);"></div>
+                                <span>Conformidad</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: linear-gradient(135deg, #e0e7ff, #dbeafe);"></div>
+                                <span>Componentes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tree-container">
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div class="tree-node" style="font-size: 1.2em;">
+                                <i class="fas fa-bullseye"></i> f(O) - Aseguramiento Calidad
+                            </div>
+
+                            <div class="tree-level">
+                                <div style="display: flex; flex-direction: column; align-items: center;">
+                                    <div class="tree-node requisito">
+                                        <i class="fas fa-shield-alt"></i> REQ-SW-001<br>Auth MFA
+                                    </div>
+                                    <div class="tree-node defecto">
+                                        <i class="fas fa-bug"></i> DEF-SW-001<br>Vuln OTP
+                                    </div>
+                                    <div class="tree-level">
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node no-conformidad">
+                                                <i class="fas fa-times"></i> NC-C1<br>OTP
+                                            </div>
+                                            <div class="tree-node componente">TOTP Sync</div>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node no-conformidad">
+                                                <i class="fas fa-times"></i> NC-C2<br>Logs
+                                            </div>
+                                            <div class="tree-node componente">Metadatos</div>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node conformidad">
+                                                <i class="fas fa-check"></i> CF-C3<br>JWT
+                                            </div>
+                                            <div class="tree-node componente">Firma</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; flex-direction: column; align-items: center;">
+                                    <div class="tree-node requisito">
+                                        <i class="fas fa-book"></i> REQ-COMP-001<br>Docs
+                                    </div>
+                                    <div class="tree-node defecto">
+                                        <i class="fas fa-bug"></i> DEF-COMP-001<br>Incomp
+                                    </div>
+                                    <div class="tree-level">
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node no-conformidad">
+                                                <i class="fas fa-times"></i> NC-C1<br>Manual
+                                            </div>
+                                            <div class="tree-node componente">Versión</div>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node no-conformidad">
+                                                <i class="fas fa-times"></i> NC-C2<br>Videos
+                                            </div>
+                                            <div class="tree-node componente">Producción</div>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node conformidad">
+                                                <i class="fas fa-check"></i> CF-C3<br>API
+                                            </div>
+                                            <div class="tree-node componente">OpenAPI</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Mapa Conceptual -->
+            <div id="mapa-conceptual" class="section">
+                <div class="card">
+                    <h2><i class="fas fa-project-diagram"></i> Mapa Conceptual</h2>
+                    
+                    <div class="mapa-mental-container">
+                        <h3><i class="fas fa-brain"></i> Árbol de Términos Relacionados</h3>
+                        
+                        <!-- Aquí va tu mapa mental -->
+                        <img src="mapamental.jpg" alt="Mapa Mental - Fundamentos de Calidad de Software" class="mapa-mental-image">
+                    </div>
+
+                    <div class="info-box">
+                        <h3><i class="fas fa-lightbulb"></i> Conceptos Clave del Árbol de Términos</h3>
+                        <ul style="margin-top: 15px;">
+                            <li><strong>Función Objetivo:</strong> Métrica cuantificable de calidad que mide el nivel de aseguramiento</li>
+                            <li><strong>Requisitos:</strong> Especificaciones funcionales y complementarias del sistema</li>
+                            <li><strong>Defectos:</strong> Desviaciones identificadas respecto a los requisitos establecidos</li>
+                            <li><strong>No-Conformidad:</strong> Componentes o sectores que no cumplen con los estándares</li>
+                            <li><strong>Conformidad:</strong> Componentes que cumplen al 100% con las especificaciones</li>
+                            <li><strong>Terminales:</strong> Causa raíz específica de las no-conformidades detectadas</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 800);
+        });
+
+        // Animated Background Bubbles
+        function createBubbles() {
+            const bg = document.getElementById('animatedBg');
+            for (let i = 0; i < 12; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 80 + 40;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.animationDelay = Math.random() * 20 + 's';
+                bubble.style.animationDuration = Math.random() * 15 + 15 + 's';
+                bg.appendChild(bubble);
+            }
+        }
+        createBubbles();
+
+        // Section Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Scroll to Top Button
+        const scrollTopBtn = document.getElementById('scrollTop');
+        window.addEventListener('scroll', () => {
+            scrollTopBtn.classList.toggle('show', window.pageYOffset > 300);
+            
+            // Progress Bar
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('progressBar').style.width = (winScroll / height * 100) + '%';
+        });
+
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Tree Node Interaction
+        document.querySelectorAll('.tree-node').forEach(node => {
+            node.addEventListener('click', function() {
+                this.style.transform = 'scale(1.1) translateY(-5px)';
+                setTimeout(() => this.style.transform = '', 300);
+            });
+        });
+
+        // Console Branding
+        console.log('%c🎯 Fundamentos de Calidad de Software - UMG', 'color: #6366f1; font-size: 20px; font-weight: bold;');
+        console.log('%c✨ Proyecto Académico 2025', 'color: #8b5cf6; font-size: 14px;');
+    </script>
+</body>
+</html>
